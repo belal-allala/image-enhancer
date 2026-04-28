@@ -1,0 +1,10 @@
+opencv-python
+numpy<2.0.0
+tqdm
+Pillow
+torch
+torchvision
+git+https://github.com/xinntao/BasicSR.git
+facexlib
+gfpgan
+realesrgan
