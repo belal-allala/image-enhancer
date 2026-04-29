@@ -29,15 +29,15 @@ def enhance_with_opencv(img):
 
 def main():
     print("=" * 60)
-    print("🚀 IMAGE ENHANCER - IA POWERED")
+    print("IMAGE ENHANCER - IA POWERED")
     print("=" * 60)
 
     # Configuration
-    path_str = input("\n📁 Entrez le chemin du dossier contenant les images : ").strip('"').strip()
+    path_str = input("\nEntrez le chemin du dossier contenant les images : ").strip('"').strip()
     input_dir = Path(path_str)
 
     if not input_dir.exists():
-        print("❌ Erreur: Le dossier n'existe pas.")
+        print("Erreur: Le dossier n'existe pas.")
         return
 
     # Choix du mode
