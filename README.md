@@ -37,14 +37,37 @@ Image améliorée (net, haute résolution)
 
 ## 🛠️ Installation
 
-### 1. Cloner le repository
+### 🐳 Option 1 : Docker (Recommandé)
+
+**Le plus simple et le plus stable !**
+
+#### Windows
+
+```cmd
+docker-build.bat    # Construire l'image
+docker-run.bat      # Lancer le conteneur
+```
+
+#### Linux/Mac
+
+```bash
+chmod +x docker-build.sh docker-run.sh
+./docker-build.sh   # Construire l'image
+./docker-run.sh     # Lancer le conteneur
+```
+
+**Pour plus de détails, voir [DOCKER.md](DOCKER.md)**
+
+### 💻 Option 2 : Installation Manuelle
+
+#### 1. Cloner le repository
 
 ```bash
 git clone https://github.com/belal-allala/image-enhancer.git
 cd image-enhancer
 ```
 
-### 2. Créer un environnement virtuel
+#### 2. Créer un environnement virtuel
 
 ```bash
 python -m venv venv
@@ -54,13 +77,15 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-### 3. Installer les dépendances
+#### 3. Installer les dépendances
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Télécharger les modèles IA (optionnel)
+⚠️ **Note importante** : Si vous rencontrez des erreurs avec `basicsr` sur Python 3.13+, utilisez Python 3.11 ou 3.12.
+
+#### 4. Télécharger les modèles IA (optionnel)
 
 Les modèles seront téléchargés automatiquement au premier lancement :
 
@@ -111,6 +136,27 @@ image-enhancer/
 ```
 
 ## 🎯 Comparaison des modes
+
+### Mode de Traitement
+
+| Fonctionnalité | Mode IA | Mode Classique |
+|----------------|---------|----------------|
+| Super-résolution | ✅ Real-ESRGAN | ⚠️ Interpolation |
+| Restauration visages | ✅ GFPGAN | ❌ Non |
+| Vitesse | ⏱️ ~5-10s/image | ⚡ ~1-2s/image |
+| Qualité | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
+| GPU | Recommandé | Non requis |
+
+### Méthode d'Installation
+
+| Critère | Docker | Installation Locale |
+|---------|---------|---------------------|
+| **Complexité** | ⭐ Simple (1 commande) | ⭐⭐⭐ Plus complexe |
+| **Stabilité** | ⭐⭐⭐⭐⭐ Isolé | ⭐⭐⭐ Dépend du système |
+| **Portabilité** | ⭐⭐⭐⭐⭐ Toute machine | ⭐⭐ Dépend de l'OS |
+| **Performance** | ⭐⭐⭐⭐ Légère overhead | ⭐⭐⭐⭐⭐ Natif |
+| **Maintenance** | ⭐⭐⭐⭐⭐ Automatique | ⭐⭐ Manuel |
+| **Recommandé pour** | Production, utilisateurs novices | Développement, utilisateurs avancés |
 
 | Fonctionnalité | Mode IA | Mode Classique |
 |----------------|---------|----------------|

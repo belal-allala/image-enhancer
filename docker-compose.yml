@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  image-enhancer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: image-enhancer-ai
+    image: image-enhancer:latest
+
+    # Volumes pour les données
+    volumes:
+      - ./input:/app/input
+      - ./output:/app/output
+      - ./weights:/app/weights
+      - ./logs:/app/logs
+
+    # GPU support (optionnel - décommentez si vous avez NVIDIA Docker)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+    # Variables d'environnement
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TZ=Europe/Paris
+
+    # Mode interactif pour l'interface CLI
+    stdin_open: true
+    tty: true
+
+    # Réseau
+    network_mode: bridge
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Commande par défaut (peut être surchargée)
+    command: python main.py
+
+# Volumes nommés optionnels
+volumes:
+  weights-data:
+  input-data:
+  output-data:
+  logs-data:
