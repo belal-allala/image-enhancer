@@ -31,60 +31,127 @@ def main():
     print("=" * 60)
     print("IMAGE ENHANCER - IA POWERED")
     print("=" * 60)
+    print("\nCe programme va:")
+    print("1. Analyser votre dossier d'images")
+    print("2. Traiter chaque image avec l'IA")
+    print("3. Creer un sous-dossier 'enhanced_output' dans votre dossier")
+    print("4. Sauvegarder les resultats dans ce sous-dossier")
+    print("=" * 60)
 
     # Configuration
-    path_str = input("\nEntrez le chemin du dossier contenant les images : ").strip('"').strip()
+    print("\n" + "=" * 60)
+    path_str = input("Entrez le chemin du dossier contenant les images : ").strip('"').strip()
     input_dir = Path(path_str)
 
     if not input_dir.exists():
-        print("Erreur: Le dossier n'existe pas.")
+        print(f"Erreur: Le dossier n'existe pas: {input_dir}")
+        return
+
+    if not input_dir.is_dir():
+        print(f"Erreur: Ce n'est pas un dossier: {input_dir}")
         return
 
     # Choix du mode
-    print("\n🎯 Choisissez le mode de traitement :")
-    print("1. Mode IA (Recommandé) - Real-ESRGAN + GFPGAN")
-    print("2. Mode Classique - OpenCV uniquement (plus rapide)")
+    print("\n" + "=" * 60)
+    print("Choisissez le mode de traitement :")
+    print("=" * 60)
+    print("1. Mode IA (Recommande) - Real-ESRGAN + GFPGAN")
+    print("   => Meilleure qualite, traitement plus lent")
+    print("2. Mode Classique - OpenCV uniquement")
+    print("   => Traitement rapide, qualite correcte")
+    print("=" * 60)
     mode = input("Votre choix (1 ou 2) : ").strip()
 
+    # Creation du sous-dossier de sortie DANS le dossier original
     output_dir = input_dir / "enhanced_output"
     output_dir.mkdir(exist_ok=True)
 
+    print(f"\n[INFO] Dossier source: {input_dir}")
+    print(f"[INFO] Dossier de sortie: {output_dir}")
+
     # Liste des images
     valid_extensions = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.webp']
-    images = [f for f in input_dir.iterdir() if f.suffix.lower() in valid_extensions]
+    images = []
+    for f in input_dir.iterdir():
+        if f.is_file() and f.suffix.lower() in valid_extensions:
+            images.append(f)
 
     if not images:
-        print("❌ Aucune image trouvée dans le dossier.")
+        print(f"\n[ERROR] Aucune image trouvee dans {input_dir}")
+        print(f"[INFO] Extensions supportees: {', '.join(valid_extensions)}")
         return
 
-    print(f"\n📊 {len(images)} images trouvées.")
+    print(f"\n[INFO] {len(images)} image(s) trouvee(s)")
+
+    # Affichage des fichiers trouves
+    print("[INFO] Fichiers a traiter:")
+    for img in images[:5]:  # Affiche max 5 fichiers
+        print(f"  - {img.name}")
+    if len(images) > 5:
+        print(f"  ... et {len(images) - 5} autre(s)")
+
+    # Confirmation
+    print("\n" + "=" * 60)
+    confirm = input(f"Traiter {len(images)} images? (o/n): ").strip().lower()
+    if confirm not in ['o', 'oui', 'y', 'yes']:
+        print("[INFO] Operation annulee.")
+        return
 
     # Traitement
-    if mode == "1":
-        print("\n⚙️ Initialisation des modèles IA (Real-ESRGAN + GFPGAN)...")
-        processor = ImageProcessor()
+    success_count = 0
+    error_count = 0
 
-        print("\n✨ Traitement en cours (Mode IA)...")
-        for img_path in tqdm(images, desc="Amélioration"):
+    if mode == "1":
+        print("\n[INFO] Initialisation des modeles IA (Real-ESRGAN + GFPGAN)...")
+        try:
+            processor = ImageProcessor()
+        except Exception as e:
+            print(f"[ERROR] Erreur lors de l'initialisation IA: {e}")
+            print("[INFO] Veuillez verifier que les modeles sont installes")
+            return
+
+        print("\n[INFO] Traitement en cours (Mode IA)...")
+        print("=" * 60)
+
+        for img_path in tqdm(images, desc="Amelioration"):
             try:
                 result = processor.process_ai_workflow(img_path)
                 ext = img_path.suffix or '.jpg'
                 output_path = output_dir / f"{img_path.stem}_enhanced{ext}"
                 cv2.imwrite(str(output_path), result, [cv2.IMWRITE_JPEG_QUALITY, 95])
+                success_count += 1
             except Exception as e:
-                print(f"\n⚠️ Erreur sur {img_path.name}: {e}")
+                error_count += 1
+                tqdm.write(f"[WARNING] Erreur sur {img_path.name}: {e}")
 
     else:
-        print("\n✨ Traitement en cours (Mode Classique)...")
-        for img_path in tqdm(images, desc="Amélioration"):
-            img = cv2.imread(str(img_path))
-            if img is not None:
-                result = enhance_with_opencv(img)
-                ext = img_path.suffix or '.jpg'
-                output_path = output_dir / f"{img_path.stem}_enhanced{ext}"
-                cv2.imwrite(str(output_path), result, [cv2.IMWRITE_JPEG_QUALITY, 95])
+        print("\n[INFO] Traitement en cours (Mode Classique)...")
+        print("=" * 60)
 
-    print(f"\n✅ Traitement terminé ! Images sauvegardées dans : {output_dir}")
+        for img_path in tqdm(images, desc="Amelioration"):
+            try:
+                img = cv2.imread(str(img_path))
+                if img is not None:
+                    result = enhance_with_opencv(img)
+                    ext = img_path.suffix or '.jpg'
+                    output_path = output_dir / f"{img_path.stem}_enhanced{ext}"
+                    cv2.imwrite(str(output_path), result, [cv2.IMWRITE_JPEG_QUALITY, 95])
+                    success_count += 1
+                else:
+                    error_count += 1
+                    tqdm.write(f"[WARNING] Impossible de lire {img_path.name}")
+            except Exception as e:
+                error_count += 1
+                tqdm.write(f"[WARNING] Erreur sur {img_path.name}: {e}")
+
+    # Resume
+    print("\n" + "=" * 60)
+    print("TRAITEMENT TERMINE")
+    print("=" * 60)
+    print(f"Succes: {success_count}/{len(images)} images traitees")
+    if error_count > 0:
+        print(f"Erreurs: {error_count}/{len(images)} images")
+    print(f"\nResultats sauvegardes dans: {output_dir}")
     print("=" * 60)
 
 if __name__ == "__main__":
