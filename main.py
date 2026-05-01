@@ -40,15 +40,34 @@ def main():
 
     # Configuration
     print("\n" + "=" * 60)
-    path_str = input("Entrez le chemin du dossier contenant les images : ").strip('"').strip()
+    print("IMPORTANT: Si votre chemin contient des espaces, utilisez des guillemets")
+    print('Exemple: "C:\\Mes Photos\\Vacances" ou C:\\MesPhotos\\Vacances')
+    print("=" * 60)
+
+    path_str = input("Entrez le chemin du dossier contenant les images : ").strip()
+
+    # Enlever les guillemets si présents
+    if path_str.startswith('"') and path_str.endswith('"'):
+        path_str = path_str[1:-1]
+    elif path_str.startswith("'") and path_str.endswith("'"):
+        path_str = path_str[1:-1]
+
     input_dir = Path(path_str)
 
+    # Vérification plus robuste
     if not input_dir.exists():
-        print(f"Erreur: Le dossier n'existe pas: {input_dir}")
+        print(f"\n[ERREUR] Le dossier n'existe pas: {input_dir}")
+        print("\n[CONSEILS]:")
+        print("1. Vérifiez que le chemin est correct")
+        print("2. Utilisez des guillemets si le chemin contient des espaces:")
+        print(f'   Exemple: "{path_str}"')
+        print("3. Ou renommez le dossier pour enlever les espaces")
+        print("4. Ou copiez vos images dans: input/")
         return
 
     if not input_dir.is_dir():
-        print(f"Erreur: Ce n'est pas un dossier: {input_dir}")
+        print(f"\n[ERREUR] Ce n'est pas un dossier: {input_dir}")
+        print(f"[INFO] C'est peut-être un fichier? Chemin: {input_dir}")
         return
 
     # Choix du mode
