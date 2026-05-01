@@ -1,0 +1,40 @@
+# Version simplifiée et robuste du Dockerfile
+FROM python:3.11-slim
+
+LABEL maintainer="youcode"
+LABEL description="Image Enhancer with AI - Simplified Docker setup"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /app
+
+# Installation des dépendances système minimales
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    libgomp1 \
+    git \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Installation des dépendances Python en une seule étape
+COPY requirements.txt .
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir opencv-python-headless "numpy<2.0.0" && \
+    pip install --no-cache-dir basicsr gfpgan realesrgan facexlib tqdm Pillow
+
+# Copie du projet
+COPY . .
+
+# Création des répertoires
+RUN mkdir -p weights input output logs
+
+VOLUME ["/app/input", "/app/output", "/app/weights", "/app/logs"]
+
+CMD ["python", "main.py"]

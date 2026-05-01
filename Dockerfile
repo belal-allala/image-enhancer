@@ -19,15 +19,17 @@ WORKDIR /app
 
 # Installation des dépendances système
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgl1-mesa-glx \
+    libgl1 \
     libglib2.0-0 \
     libsm6 \
     libxext6 \
+    libxrender1 \
     libxrender-dev \
     libgomp1 \
     git \
     wget \
     build-essential \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Copie des fichiers de dépendances
@@ -36,22 +38,22 @@ COPY requirements.txt .
 # Installation de pip avec wheels
 RUN pip install --upgrade pip setuptools wheel
 
-# Installation de PyTorch (version CPU stable)
-RUN pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# Installation des dépendances de base
+RUN pip install --no-cache-dir opencv-python-headless "numpy<2.0.0" tqdm Pillow
 
-# Installation des dépendances avec gestion d'erreur pour basicsr
-RUN pip install opencv-python "numpy<2.0.0" tqdm Pillow || true
+# Installation de PyTorch (version CPU stable)
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
 # Installation de basicsr avec patch pour le bug __version__
-RUN git clone https://github.com/XPixelGroup/BasicSR.git /tmp/basicsr && \
+RUN git clone --depth 1 https://github.com/XPixelGroup/BasicSR.git /tmp/basicsr && \
     cd /tmp/basicsr && \
     mkdir -p basicsr && \
     echo "__version__ = '1.4.2'" > basicsr/version.py && \
-    pip install . && \
+    pip install --no-cache-dir . && \
     cd / && rm -rf /tmp/basicsr
 
 # Installation des autres dépendances AI
-RUN pip install gfpgan realesrgan facexlib || pip install basicsr gfpgan realesrgan facexlib
+RUN pip install --no-cache-dir gfpgan realesrgan facexlib
 
 # Copie du projet
 COPY . .
